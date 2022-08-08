@@ -383,12 +383,12 @@ handin-check:
 		echo "No .git directory, is this a git repository?"; \
 		false; \
 	fi
-	-git update-index --refresh
 	@if test "$$(git symbolic-ref HEAD)" != refs/heads/$(LAB); then \
 		git branch; \
 		read -p "You are not on the $(LAB) branch.  Hand-in the current branch? [y/N] " r; \
 		test "$$r" = y; \
 	fi
+	-@git update-index --refresh >/dev/null 2>&1
 	@if ! git diff-files --quiet --ignore-submodules -- || ! git diff-index --quiet --cached --ignore-submodules HEAD -- ; then \
 		git status -s; \
 		echo; \
