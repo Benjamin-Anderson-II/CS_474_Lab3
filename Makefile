@@ -8,6 +8,8 @@
 K=kernel
 U=user
 
+SHELL := /bin/bash
+
 OBJS = \
   $K/entry.o \
   $K/kalloc.o \
@@ -324,7 +326,7 @@ endif
 ##
 
 ifneq ($(V),@)
-GRADEFLAGS += -v
+GRADEFLAGS += -v -g
 endif
 
 print-gdbport:
@@ -341,19 +343,40 @@ grade:
 ##
 
 
-WEBSUB := https://6828.scripts.mit.edu/2021/handin.py
+DID_CRED_FILE    := diderot-creds
+DID_COURSE_LABEL := "IIT:Chicago, IL:CS 450:Fall:2022:64b3"
+DID_LAB_LABEL    := "Lab 1: Fun in Userspace"
+DID_CLI_DIR      := diderot-cli
+DID_CLI_REPO     := https://github.com/diderot-edu/$(DID_CLI_DIR)
 
-handin: tarball-pref myapi.key
+init:
+	@git clone $(DID_CLI_REPO) 
+	$(MAKE) -C $(DID_CLI_DIR) install
+
+handin: tarball-pref init
 	@SUF=$(LAB); \
-	curl -f -F file=@lab-$$SUF-handin.tar.gz -F key=\<myapi.key $(WEBSUB)/upload \
+	python3 diderot-cli/diderot student -c $(DID_CRED_FILE) submit-assignment $(DID_COURSE_LABEL) $(DID_LAB_LABEL) lab-$$SUF-handin.tar.gz \
 	    > /dev/null || { \
 		echo ; \
-		echo Submit seems to have failed.; \
-		echo Please go to $(WEBSUB)/ and upload the tarball manually.; }
+		echo "Submit seems to have failed."; \
+		echo "Please make sure your credentials (diderot-creds) are correct. Otherwise, submit the tarball manually on Diderot."; }
 
 handin-check:
+	@if ! test -x diderot-cli/diderot; then \
+		echo "No diderot command-line client installed."; \
+		echo "Did you run 'make init'?"; \
+		false; \
+	fi
+	@if ! test -e diderot-creds; then \
+		echo "No Diderot credentials found. We'll create a credential file for you now..."; \
+		read -p "Please enter your Diderot username (or e-mail): " k; \
+		read -s -p "Please enter your Diderot password: " j; \
+		echo "$$k" > diderot-creds; \
+		echo "$$j" >> diderot-creds; \
+		echo "Diderot credentials file created (diderot-creds). You can always edit this file later."; \
+	fi
 	@if ! test -d .git; then \
-		echo No .git directory, is this a git repository?; \
+		echo "No .git directory, is this a git repository?"; \
 		false; \
 	fi
 	@if test "$$(git symbolic-ref HEAD)" != refs/heads/$(LAB); then \
@@ -373,7 +396,7 @@ handin-check:
 		test "$$r" = y; \
 	fi
 
-UPSTREAM := $(shell git remote -v | grep -m 1 "xv6-labs-2021" | awk '{split($$0,a," "); print a[1]}')
+UPSTREAM := $(shell git remote -v | grep -m 1 "iit-cs450-xv6-labs" | awk '{split($$0,a," "); print a[1]}')
 
 tarball: handin-check
 	git archive --format=tar HEAD | gzip > lab-$(LAB)-handin.tar.gz
@@ -386,24 +409,6 @@ tarball-pref: handin-check
 	gzip -c lab-$$SUF-handin.tar > lab-$$SUF-handin.tar.gz; \
 	rm lab-$$SUF-handin.tar; \
 	rm /tmp/lab-$$SUF-diff.patch; \
-
-myapi.key:
-	@echo Get an API key for yourself by visiting $(WEBSUB)/
-	@read -p "Please enter your API key: " k; \
-	if test `echo "$$k" |tr -d '\n' |wc -c` = 32 ; then \
-		TF=`mktemp -t tmp.XXXXXX`; \
-		if test "x$$TF" != "x" ; then \
-			echo "$$k" |tr -d '\n' > $$TF; \
-			mv -f $$TF $@; \
-		else \
-			echo mktemp failed; \
-			false; \
-		fi; \
-	else \
-		echo Bad API key: $$k; \
-		echo An API key should be 32 characters long.; \
-		false; \
-	fi;
 
 
 .PHONY: handin tarball tarball-pref clean grade handin-check

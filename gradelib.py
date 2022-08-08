@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-import sys, os, re, time, socket, select, subprocess, errno, shutil, random, string
+import sys, os, re, time, socket, select, subprocess, errno, shutil, random, string, json
 from subprocess import check_call, Popen
 from optparse import OptionParser
 
@@ -16,6 +16,7 @@ TESTS = []
 TOTAL = POSSIBLE = 0
 PART_TOTAL = PART_POSSIBLE = 0
 CURRENT_TEST = None
+JSON_OUTPUT = {}
 
 def test(points, title=None, parent=None):
     """Decorator for declaring test functions.  If title is None, the
@@ -31,7 +32,7 @@ def test(points, title=None, parent=None):
             title = "  " + title
 
         def run_test():
-            global TOTAL, POSSIBLE, CURRENT_TEST
+            global TOTAL, POSSIBLE, CURRENT_TEST, JSON_OUTPUT
 
             # Handle test dependencies
             if run_test.complete:
@@ -66,8 +67,10 @@ def test(points, title=None, parent=None):
             print()
             if fail:
                 print("    %s" % fail.replace("\n", "\n    "))
+                JSON_OUTPUT["scores"][title] = 0
             else:
                 TOTAL += points
+                JSON_OUTPUT["scores"][title] = points
             for callback in run_test.on_finish:
                 callback(fail)
             CURRENT_TEST = None
@@ -99,13 +102,17 @@ def run_tests():
     """Set up for testing and run the registered test functions."""
 
     # Handle command line
-    global options
-    parser = OptionParser(usage="usage: %prog [-v] [filters...]")
+    global options, JSON_OUTPUT
+    parser = OptionParser(usage="usage: %prog [-vg] [filters...]")
     parser.add_option("-v", "--verbose", action="store_true",
                       help="print commands")
     parser.add_option("--color", choices=["never", "always", "auto"],
                       default="auto", help="never, always, or auto")
+    parser.add_option("-g", "--gradeit", action="store_true",
+            help="output minimal grading info in JSON format")
     (options, args) = parser.parse_args()
+
+    JSON_OUTPUT["scores"] = {}
 
     # Start with a full build to catch build errors
     make()
@@ -121,10 +128,12 @@ def run_tests():
                 test()
         if not limit:
             print("Score: %d/%d" % (TOTAL, POSSIBLE))
+            if options.gradeit:
+                print(json.dumps(JSON_OUTPUT, sort_keys=True, indent=4))
     except KeyboardInterrupt:
         pass
     if TOTAL < POSSIBLE:
-        sys.exit(1)
+        sys.exit(0)
 
 def get_current_test():
     if not CURRENT_TEST:
