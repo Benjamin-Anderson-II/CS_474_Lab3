@@ -359,7 +359,7 @@ init:
 handin: tarball-pref 
 	@SUF=$(LAB); \
 	python3 $(DID_CLI_DIR)/diderot student -c $(DID_CRED_FILE) submit-assignment $(DID_COURSE_LABEL) $(DID_LAB_LABEL) lab-$$SUF-handin.tar.gz \
-	    > /dev/null || { \
+	    || { \
 		echo ; \
 		echo "Submit seems to have failed."; \
 		echo "Please make sure your credentials (diderot-creds) are correct. Otherwise, submit the tarball manually on Diderot."; }
