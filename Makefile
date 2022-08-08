@@ -376,6 +376,7 @@ handin-check:
 		read -p "Please enter your Diderot password: " j; \
 		echo "$$k" > diderot-creds; \
 		echo "$$j" >> diderot-creds; \
+		chmod 600 diderot-creds; \
 		echo "Diderot credentials file created (diderot-creds). You can always edit this file later."; \
 	fi
 	@if ! test -d .git; then \
