@@ -129,7 +129,7 @@ def run_tests():
         if not limit:
             print("Score: %d/%d" % (TOTAL, POSSIBLE))
             if options.gradeit:
-                print(json.dumps(JSON_OUTPUT, sort_keys=True, indent=4))
+                print(json.dumps(JSON_OUTPUT, sort_keys=True))
     except KeyboardInterrupt:
         pass
     if TOTAL < POSSIBLE:
