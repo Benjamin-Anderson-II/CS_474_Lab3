@@ -382,7 +382,7 @@ handin-check:
 		read -p "You are not on the $(LAB) branch.  Hand-in the current branch? [y/N] " r; \
 		test "$$r" = y; \
 	fi
-	@if ! git diff-files --quiet || ! git diff-index --quiet --cached HEAD; then \
+	@if ! git diff-files --quiet --ignore-submodules -- || ! git diff-index --quiet --cached --ignore-submodules HEAD -- ; then \
 		git status -s; \
 		echo; \
 		echo "You have uncomitted changes.  Please commit or stash them."; \
