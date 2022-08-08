@@ -348,19 +348,24 @@ DID_CLI_DIR      := diderot-cli
 DID_CLI_REPO     := https://github.com/diderot-edu/$(DID_CLI_DIR)
 
 init:
-	@git clone $(DID_CLI_REPO) 
-	$(MAKE) -C $(DID_CLI_DIR) install
+	@if ! test -d $(DID_CLI_DIR) ; then \
+		git clone $(DID_CLI_REPO); \
+		$(MAKE) -C $(DID_CLI_DIR) install; \
+	else \
+		echo "diderot-cli directory already exists. You appear to already have run 'make init'."; \
+	fi;
+
 
 handin: tarball-pref init
 	@SUF=$(LAB); \
-	python3 diderot-cli/diderot student -c $(DID_CRED_FILE) submit-assignment $(DID_COURSE_LABEL) $(DID_LAB_LABEL) lab-$$SUF-handin.tar.gz \
+	python3 $(DID_CLI_DIR)/diderot student -c $(DID_CRED_FILE) submit-assignment $(DID_COURSE_LABEL) $(DID_LAB_LABEL) lab-$$SUF-handin.tar.gz \
 	    > /dev/null || { \
 		echo ; \
 		echo "Submit seems to have failed."; \
 		echo "Please make sure your credentials (diderot-creds) are correct. Otherwise, submit the tarball manually on Diderot."; }
 
 handin-check:
-	@if ! test -x diderot-cli/diderot; then \
+	@if ! test -d diderot-cli || ! test -e diderot-cli/diderot; then \
 		echo "No diderot command-line client installed."; \
 		echo "Did you run 'make init'?"; \
 		false; \
