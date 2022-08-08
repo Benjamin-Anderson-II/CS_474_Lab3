@@ -8,8 +8,6 @@
 K=kernel
 U=user
 
-SHELL := /bin/bash
-
 OBJS = \
   $K/entry.o \
   $K/kalloc.o \
@@ -370,7 +368,7 @@ handin-check:
 	@if ! test -e diderot-creds; then \
 		echo "No Diderot credentials found. We'll create a credential file for you now..."; \
 		read -p "Please enter your Diderot username (or e-mail): " k; \
-		read -s -p "Please enter your Diderot password: " j; \
+		read -p "Please enter your Diderot password: " j; \
 		echo "$$k" > diderot-creds; \
 		echo "$$j" >> diderot-creds; \
 		echo "Diderot credentials file created (diderot-creds). You can always edit this file later."; \
