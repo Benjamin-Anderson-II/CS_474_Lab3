@@ -115,7 +115,7 @@ def run_tests():
     JSON_OUTPUT["scores"] = {}
 
     # Start with a full build to catch build errors
-    make()
+    make(options.gradeit)
 
     # Clean the file system if there is one
     reset_fs()
@@ -224,9 +224,13 @@ def post_make():
     global MAKE_TIMESTAMP
     MAKE_TIMESTAMP = int(time.time())
 
-def make(*target):
+def make(quiet=False, *target):
     pre_make()
-    if Popen(("make",) + target).wait():
+    qargs = ()
+    if quiet:
+        qargs = ("-s",)
+
+    if Popen(("make",) + qargs + target).wait():
         sys.exit(1)
     post_make()
 
