@@ -275,7 +275,11 @@ clean:
 	ph barrier
 
 # try to generate a unique GDB port
+ifdef DIDEROT_UUID
+GDBPORT = $(shell expr `echo $(DIDEROT_UUID) | tr a-z 0-9 | tr -d '-' | cut -c 1-8` % 5000 + 25000)
+else
 GDBPORT = $(shell expr `id -u` % 5000 + 25000)
+endif
 # QEMU's gdb stub command line changed in 0.11
 QEMUGDB = $(shell if $(QEMU) -help | grep -q '^-gdb'; \
 	then echo "-gdb tcp::$(GDBPORT)"; \
