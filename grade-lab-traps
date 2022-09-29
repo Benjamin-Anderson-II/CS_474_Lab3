@@ -7,7 +7,7 @@ from gradelib import *
 
 r = Runner(save("xv6.out"))
 
-@test(5, "answers-traps.txt")
+@test(5, "TrapAnswers")
 def test_answers():
     # just a simple sanity check, will be graded manually
     check_answers("answers-traps.txt")
@@ -24,7 +24,7 @@ def addr2line():
             continue
     raise AssertionError('Cannot find the addr2line program')
 
-@test(10, "backtrace test")
+@test(10, "Backtrace")
 def test_backtracetest():
     r.run_qemu(shell_script([
         'bttest'
@@ -38,33 +38,29 @@ def test_backtracetest():
         if not f in result.stdout.decode("utf-8"):
             raise AssertionError('Trace is incorrect; no %s' % f)
 
-@test(0, "running alarmtest")
+@test(0, "AlarmTestRunner")
 def test_alarmtest():
     r.run_qemu(shell_script([
         'alarmtest'
     ]))
 
-@test(20, "alarmtest: test0", parent=test_alarmtest)
+@test(20, "AlarmTest0", parent=test_alarmtest)
 def test_alarmtest_test0():
     r.match('^test0 passed$')
 
-@test(20, "alarmtest: test1", parent=test_alarmtest)
+@test(20, "AlarmTest1", parent=test_alarmtest)
 def test_alarmtest_test1():
     r.match('^\\.?test1 passed$')
 
-@test(10, "alarmtest: test2", parent=test_alarmtest)
+@test(10, "AlarmTest2", parent=test_alarmtest)
 def test_alarmtest_test2():
     r.match('^\\.?test2 passed$')
 
-@test(19, "usertests")
+@test(20, "UserTests")
 def test_usertests():
     r.run_qemu(shell_script([
         'usertests'
-    ]), timeout=300)
+    ]), timeout=600)
     r.match('^ALL TESTS PASSED$')
-
-@test(1, "time")
-def test_time():
-    check_time()
 
 run_tests()

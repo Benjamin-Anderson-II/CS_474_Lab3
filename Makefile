@@ -347,7 +347,7 @@ grade:
 
 DID_CRED_FILE    := diderot-creds
 DID_COURSE_LABEL := "IIT:Chicago, IL:CS 450:Fall:2022:64b3"
-DID_LAB_LABEL    := "Lab 1: Fun in Userspace"
+DID_LAB_LABEL    := "Lab 5: Traps"
 DID_CLI_DIR      := diderot-cli
 DID_CLI_REPO     := https://github.com/diderot-edu/$(DID_CLI_DIR)
 
