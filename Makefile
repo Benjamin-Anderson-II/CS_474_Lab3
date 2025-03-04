@@ -351,14 +351,6 @@ DID_LAB_LABEL    := "Lab 5: Traps"
 DID_CLI_DIR      := diderot-cli
 DID_CLI_REPO     := https://github.com/diderot-edu/$(DID_CLI_DIR)
 
-init:
-	@if ! test -d $(DID_CLI_DIR) ; then \
-		git clone $(DID_CLI_REPO); \
-		$(MAKE) -C $(DID_CLI_DIR) install; \
-	else \
-		echo "diderot-cli directory already exists. You appear to already have run 'make init'."; \
-	fi;
-
 
 handin: tarball-pref 
 	@SUF=$(LAB); \
@@ -369,20 +361,6 @@ handin: tarball-pref
 		echo "Please make sure your credentials (diderot-creds) are correct. Otherwise, submit the tarball manually on Diderot."; }
 
 handin-check:
-	@if ! test -d diderot-cli || ! test -e diderot-cli/diderot; then \
-		echo "No diderot command-line client installed."; \
-		echo "Did you run 'make init'?"; \
-		false; \
-	fi
-	@if ! test -e diderot-creds; then \
-		echo "No Diderot credentials found. We'll create a credential file for you now..."; \
-		read -p "Please enter your Diderot username (or e-mail): " k; \
-		read -p "Please enter your Diderot password: " j; \
-		echo "$$k" > diderot-creds; \
-		echo "$$j" >> diderot-creds; \
-		chmod 600 diderot-creds; \
-		echo "Diderot credentials file created (diderot-creds). You can always edit this file later."; \
-	fi
 	@if ! test -d .git; then \
 		echo "No .git directory, is this a git repository?"; \
 		false; \
