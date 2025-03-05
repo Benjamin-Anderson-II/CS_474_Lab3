@@ -34,6 +34,12 @@ def test(points, title=None, parent=None):
         def run_test():
             global TOTAL, POSSIBLE, CURRENT_TEST, JSON_OUTPUT
 
+            test_json = {"score" : 0.0,
+                         "max_score" : points,
+                         "status" : "failed",
+                         "name" : title,
+                         "name_format" : "text"}
+
             # Handle test dependencies
             if run_test.complete:
                 return run_test.ok
@@ -67,10 +73,13 @@ def test(points, title=None, parent=None):
             print()
             if fail:
                 print("    %s" % fail.replace("\n", "\n    "))
-                JSON_OUTPUT["scores"][title] = 0
             else:
                 TOTAL += points
-                JSON_OUTPUT["scores"][title] = points
+                test_json["score"] = points
+                test_json["status"] = "passed"
+
+            JSON_OUTPUT["tests"].append(test_json)
+
             for callback in run_test.on_finish:
                 callback(fail)
             CURRENT_TEST = None
@@ -112,7 +121,11 @@ def run_tests():
             help="output minimal grading info in JSON format")
     (options, args) = parser.parse_args()
 
-    JSON_OUTPUT["scores"] = {}
+    JSON_OUTPUT["tests"] = []
+    JSON_OUTPUT["output_format"] = "ansi"
+    JSON_OUTPUT["visibility"] = "visible"
+    JSON_OUTPUT["score"] = 0.0
+
 
     # Start with a full build to catch build errors
     make(options.gradeit)
@@ -128,8 +141,10 @@ def run_tests():
                 test()
         if not limit:
             print("Score: %d/%d" % (TOTAL, POSSIBLE))
+            JSON_OUTPUT["score"] = TOTAL
             if options.gradeit:
-                print(json.dumps(JSON_OUTPUT, sort_keys=True))
+                with open('/autograder/results/results.json', 'w') as f:
+                    json.dumps(JSON_OUTPUT, sort_keys=True)
     except KeyboardInterrupt:
         pass
     if TOTAL < POSSIBLE:
