@@ -144,7 +144,7 @@ def run_tests():
             JSON_OUTPUT["score"] = TOTAL
             if options.gradeit:
                 with open('/autograder/results/results.json', 'w') as f:
-                    json.dumps(JSON_OUTPUT, sort_keys=True)
+                    json.dump(JSON_OUTPUT, f)
     except KeyboardInterrupt:
         pass
     if TOTAL < POSSIBLE:
