@@ -345,21 +345,6 @@ grade:
 ##
 
 
-DID_CRED_FILE    := diderot-creds
-DID_COURSE_LABEL := "IIT:Chicago, IL:CS 450:Fall:2022:64b3"
-DID_LAB_LABEL    := "Lab 5: Traps"
-DID_CLI_DIR      := diderot-cli
-DID_CLI_REPO     := https://github.com/diderot-edu/$(DID_CLI_DIR)
-
-
-handin: tarball-pref 
-	@SUF=$(LAB); \
-	python3 $(DID_CLI_DIR)/diderot student -c $(DID_CRED_FILE) submit-assignment $(DID_COURSE_LABEL) $(DID_LAB_LABEL) lab-$$SUF-handin.tar.gz \
-	    || { \
-		echo ; \
-		echo "Submit seems to have failed."; \
-		echo "Please make sure your credentials (diderot-creds) are correct. Otherwise, submit the tarball manually on Diderot."; }
-
 handin-check:
 	@if ! test -d .git; then \
 		echo "No .git directory, is this a git repository?"; \
