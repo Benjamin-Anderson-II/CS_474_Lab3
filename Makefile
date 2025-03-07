@@ -327,7 +327,7 @@ endif
 ##  FOR testing lab grading script
 ##
 
-ifneq ($(V),@)
+ifdef GRADEDUMP
 GRADEFLAGS += -v -g
 endif
 
