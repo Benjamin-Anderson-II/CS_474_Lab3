@@ -1,3 +1,5 @@
+#ifndef _SYS_MEMLAYOUT_H
+#define _SYS_MEMLAYOUT_H 1
 // Physical memory layout
 
 // qemu -machine virt is set up like this,
@@ -65,3 +67,12 @@
 //   TRAPFRAME (p->trapframe, used by the trampoline)
 //   TRAMPOLINE (the same page as in the kernel)
 #define TRAPFRAME (TRAMPOLINE - PGSIZE)
+#ifdef LAB_PGTBL
+#define USYSCALL (TRAPFRAME - PGSIZE)
+
+struct usyscall {
+  int pid;  // Process ID
+};
+#endif
+
+#endif /* kernel/memlayout.h */

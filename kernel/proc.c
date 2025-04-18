@@ -127,6 +127,13 @@ found:
     return 0;
   }
 
+  // Allocate a syscall page
+  if((p->vsyscall = (struct usyscall *)kalloc()) == 0) {
+    freeproc(p);
+    release(&p->lock);
+    return 0;
+  }
+
   // An empty user page table.
   p->pagetable = proc_pagetable(p);
   if(p->pagetable == 0){
@@ -153,6 +160,9 @@ freeproc(struct proc *p)
   if(p->trapframe)
     kfree((void*)p->trapframe);
   p->trapframe = 0;
+  if(p->vsyscall)
+    kfree((void *)p->vsyscall);
+  p->vsyscall = 0;
   if(p->pagetable)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
@@ -196,6 +206,16 @@ proc_pagetable(struct proc *p)
     return 0;
   }
 
+  // map the syscall page just below TRAPFRAME
+  // It's a read-only user page table
+  if(mappages(pagetable, USYSCALL, PGSIZE, 
+              (uint64)(p->vsyscall), PTE_R | PTE_U) < 0) {
+    uvmunmap(pagetable, TRAMPOLINE, 1, 0);
+    uvmunmap(pagetable, TRAPFRAME, 1, 0);
+    uvmfree(pagetable, 0);
+    return 0;
+  }
+
   return pagetable;
 }
 
@@ -206,6 +226,7 @@ proc_freepagetable(pagetable_t pagetable, uint64 sz)
 {
   uvmunmap(pagetable, TRAMPOLINE, 1, 0);
   uvmunmap(pagetable, TRAPFRAME, 1, 0);
+  uvmunmap(pagetable, USYSCALL, 1, 0);
   uvmfree(pagetable, sz);
 }
 
@@ -238,6 +259,9 @@ userinit(void)
   // prepare for the very first "return" from kernel to user.
   p->trapframe->epc = 0;      // user program counter
   p->trapframe->sp = PGSIZE;  // user stack pointer
+
+  // place initial pid in vsyscall
+  p->vsyscall->pid = p->pid;
 
   safestrcpy(p->name, "initcode", sizeof(p->name));
   p->cwd = namei("/");
@@ -291,6 +315,9 @@ fork(void)
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
+
+  // adjust syscall page info
+  np->vsyscall->pid = np->pid;
 
   // Cause fork to return 0 in the child.
   np->trapframe->a0 = 0;
@@ -653,4 +680,56 @@ procdump(void)
     printf("%d %s %s", p->pid, state, p->name);
     printf("\n");
   }
+}
+
+uint64
+numproc(void)
+{
+  uint64 ret = 0;
+  struct proc *p;
+
+  for(p = proc; p < &proc[NPROC]; p++)
+    if(p->state != UNUSED)
+      ret++;
+
+  return ret;
+}
+
+// Detects and reports through bitmask which pages have 
+// been accessed. Only checks a max of 64 pages, and only
+// sets the bit if the page is: valid, user, and accessed.
+int
+pgaccess(uint64 start_va, int npages, uint64 bitmask)
+{
+  uint64 a; // address
+  pagetable_t pagetable;
+  uint64 b; // bitmask buffer
+  pte_t *pte; // page table entry
+
+  // 64bit system. Also bitmask is uint64
+  if(npages > 64)
+    return -1;
+
+  pagetable = myproc()->pagetable;
+  a = PGROUNDDOWN(start_va);
+  b = 0;
+
+  for(int i = 0; i < npages; i++, a += PGSIZE) {
+    pte = walk(pagetable, a, 0);
+    if(            pte == 0 ||
+        (*pte & PTE_V) == 0 ||
+        (*pte & PTE_U) == 0 ||
+        (*pte & PTE_A) == 0)
+      continue;
+    if(PTE2PA(*pte) >= PHYSTOP) panic("pgaccess");
+
+    b |= (1 << i); // fill the buffer
+    *pte &= ~PTE_A;
+  }
+
+  // copy out the buffer
+  if(copyout(pagetable, bitmask, (char *)&b, sizeof(b)) < 0)
+    return -1;
+
+  return 0;
 }

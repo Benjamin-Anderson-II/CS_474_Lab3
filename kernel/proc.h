@@ -1,3 +1,7 @@
+#ifndef _SYS_PROC_H
+#define _SYS_PROC_H 1
+#include "memlayout.h"
+
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -105,4 +109,6 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+  int tmsk;                    // trace mask
+  struct usyscall *vsyscall;   // data for speeding up syscalls
 };

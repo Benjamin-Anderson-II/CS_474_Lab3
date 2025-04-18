@@ -95,3 +95,39 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_trace(void)
+{
+  int n;
+
+  if(argint(0, &n) < 0)
+    return -1;
+  return trace(n);
+}
+
+uint64
+sys_sysinfo(void)
+{
+  uint64 p;
+
+  if(argaddr(0, &p) < 0)
+    return -1;
+  return sysinfo(p);
+}
+
+#ifdef LAB_PGTBL
+uint64
+sys_pgaccess(void)
+{
+  uint64 va;
+  int n;
+  uint64 buf;
+
+  if(argaddr(0, &va) < 0 || argint(1, &n) < 0 || argaddr(2, &buf))
+    return -1;
+  return pgaccess(va, n, buf);
+  return 0;
+}
+#endif
+
