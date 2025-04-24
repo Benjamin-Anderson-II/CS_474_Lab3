@@ -1,5 +1,3 @@
-#ifndef _SYS_MEMLAYOUT_H
-#define _SYS_MEMLAYOUT_H 1
 // Physical memory layout
 
 // qemu -machine virt is set up like this,
@@ -26,6 +24,10 @@
 // virtio mmio interface
 #define VIRTIO0 0x10001000
 #define VIRTIO0_IRQ 1
+
+#ifdef LAB_NET
+#define E1000_IRQ 33
+#endif
 
 // core local interruptor (CLINT), which contains the timer.
 #define CLINT 0x2000000L
@@ -64,15 +66,12 @@
 //   fixed-size stack
 //   expandable heap
 //   ...
+//   USYSCALL (shared with kernel)
 //   TRAPFRAME (p->trapframe, used by the trampoline)
 //   TRAMPOLINE (the same page as in the kernel)
 #define TRAPFRAME (TRAMPOLINE - PGSIZE)
-#ifdef LAB_PGTBL
 #define USYSCALL (TRAPFRAME - PGSIZE)
 
 struct usyscall {
   int pid;  // Process ID
 };
-#endif
-
-#endif /* kernel/memlayout.h */

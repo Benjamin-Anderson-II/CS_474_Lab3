@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "sysinfo.h"
 
 struct cpu cpus[NCPU];
 
@@ -174,6 +175,7 @@ freeproc(struct proc *p)
   p->killed = 0;
   p->xstate = 0;
   p->state = UNUSED;
+  p->tmsk = 0;
 }
 
 // Create a user page table for a given process,
@@ -321,6 +323,9 @@ fork(void)
 
   // Cause fork to return 0 in the child.
   np->trapframe->a0 = 0;
+
+  // Retain the Trace Mask
+  np->tmsk = p->tmsk;
 
   // increment reference counts on open file descriptors.
   for(i = 0; i < NOFILE; i++)
@@ -621,6 +626,35 @@ kill(int pid)
     release(&p->lock);
   }
   return -1;
+}
+
+// Trace Function
+// set the trace mask to the process to be traced
+int
+trace(int n)
+{
+  struct proc *p = myproc();
+
+  if(!p)
+    return -1;
+  p->tmsk = n;
+  return 0;
+}
+
+// Sysinfo Function
+// addr is a user virtual address, pointing to a struct sysinfo
+int
+sysinfo(uint64 addr)
+{
+  struct proc *p = myproc();
+  struct sysinfo info;
+
+  info.nproc   = numproc();
+  info.freemem = kmemfree();
+  if(copyout(p->pagetable, addr, (char *)&info, sizeof(info)) < 0)
+    return -1;
+
+  return 0;
 }
 
 // Copy to either a user address, or kernel address,

@@ -1,7 +1,3 @@
-#ifndef _SYS_PROC_H
-#define _SYS_PROC_H 1
-#include "memlayout.h"
-
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;

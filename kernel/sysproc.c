@@ -1,8 +1,8 @@
 #include "types.h"
 #include "riscv.h"
+#include "param.h"
 #include "defs.h"
 #include "date.h"
-#include "param.h"
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
@@ -116,7 +116,6 @@ sys_sysinfo(void)
   return sysinfo(p);
 }
 
-#ifdef LAB_PGTBL
 uint64
 sys_pgaccess(void)
 {
@@ -129,5 +128,3 @@ sys_pgaccess(void)
   return pgaccess(va, n, buf);
   return 0;
 }
-#endif
-

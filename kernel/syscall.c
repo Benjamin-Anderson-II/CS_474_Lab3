@@ -221,8 +221,27 @@ syscall(void)
   struct proc *p = myproc();
 
   num = p->trapframe->a7;
+  uint argc = syscall_arg_counts[num];
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+    uint64 a0 = p->trapframe->a0;
     p->trapframe->a0 = syscalls[num]();
+
+    // implement tracing
+    if((1 << num) & p->tmsk && syscall_names[num]
+                            && syscall_arg_counts[num]) {
+      printf("%d: syscall %s (", p->pid, syscall_names[num]);
+
+      // print arguments
+      if(argc > 0) printf("%d", a0);
+      if(argc > 1) printf(", %d", p->trapframe->a1);
+      if(argc > 2) printf(", %d", p->trapframe->a2);
+      if(argc > 3) printf(", %d", p->trapframe->a3);
+      if(argc > 4) printf(", %d", p->trapframe->a4);
+      if(argc > 5) printf(", %d", p->trapframe->a5);
+
+      printf(") -> %d\n", p->trapframe->a0);
+    }
+
   } else {
     printf("%d %s: unknown sys call %d\n",
             p->pid, p->name, num);
