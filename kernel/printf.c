@@ -132,3 +132,28 @@ printfinit(void)
   initlock(&pr.lock, "pr");
   pr.locking = 1;
 }
+
+// prints the trace of the stack frames
+void
+backtrace(void)
+{
+  // fp is at the top of a stack frame, so the previous
+  // address is the return address for the current function
+  //
+  // The size of an address is sizeof(uint64)
+  uint64 fp = r_fp();
+  uint64 f  = fp;
+  uint64 back = *(uint64 *)(fp - sizeof(uint64));
+
+  printf("backtrace:\n");
+  // check current frame against initial page bounds
+  while(fp < PGROUNDUP(f) && fp > PGROUNDDOWN(f)){
+      printf("%p\n", back);
+
+      // A pointer to the previous stack frame is located
+      // two addresses down from the top of the frame, hence
+      // frame pointer - 2 * address size
+      fp = *(uint64 *)(fp - 2*sizeof(uint64));
+      back = *(uint64 *)(fp - sizeof(uint64));
+  }
+}

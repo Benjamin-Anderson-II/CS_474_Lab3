@@ -1,5 +1,6 @@
 struct stat;
 struct rtcdate;
+struct sysinfo;
 
 // system calls
 int fork(void);
@@ -23,6 +24,18 @@ int getpid(void);
 char* sbrk(int);
 int sleep(int);
 int uptime(void);
+
+// Lab 1: Syscalls
+int trace(int);
+int sysinfo(struct sysinfo *);
+
+// Lab 2: Page Tables
+int pgaccess(void *base, int len, void *mask);
+// usyscall region
+int ugetpid(void);
+
+// Lab 6: Net
+int connect(uint32, uint16, uint16);
 
 // ulib.c
 int stat(const char*, struct stat*);
