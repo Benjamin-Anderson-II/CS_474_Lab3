@@ -82,6 +82,10 @@ struct trapframe {
 
 enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 
+// Three States aren't necessary, but they make reading the code easier
+//  - The ACTIVE state can be derived from the other two states.
+enum alarmstate { INACTIVE, ACTIVE, RINGING };
+
 // Per-process state
 struct proc {
   struct spinlock lock;
@@ -96,15 +100,23 @@ struct proc {
   // wait_lock must be held when using this:
   struct proc *parent;         // Parent process
 
+
   // these are private to the process, so p->lock need not be held.
   uint64 kstack;               // Virtual address of kernel stack
   uint64 sz;                   // Size of process memory (bytes)
   pagetable_t pagetable;       // User page table
   struct trapframe *trapframe; // data page for trampoline.S
+  struct usyscall *vsyscall;   // data for speeding up syscalls
   struct context context;      // swtch() here to run process
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
   int tmsk;                    // trace mask
-  struct usyscall *vsyscall;   // data for speeding up syscalls
+
+  // Alarm Variables
+  int a_int;                   // how often should the alarm go off
+  uint64 a_handler;            // address of the function (in user space)
+  int a_ticks;                 // how many ticks since last alarm
+  enum alarmstate a_state;     // Alarm state: none; not going off; going off
+  struct trapframe *a_frame;   // Alarm Trapframe
 };

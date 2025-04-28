@@ -139,8 +139,8 @@ static uint64 (*syscalls[])(void) = {
 [SYS_close]     sys_close,
 [SYS_trace]     sys_trace,
 [SYS_sysinfo]   sys_sysinfo,
-//[SYS_sigalarm]  sys_sigalarm,
-//[SYS_sigreturn] sys_sigreturn,
+[SYS_sigalarm]  sys_sigalarm,
+[SYS_sigreturn] sys_sigreturn,
 //[SYS_symlink]   sys_symlink,
 //[SYS_mmap]      sys_mmap,
 //[SYS_munmap]    sys_munmap,
@@ -172,8 +172,8 @@ char *syscall_names[] = {
 [SYS_close]     "close",
 [SYS_trace]     "trace",
 [SYS_sysinfo]   "sysinfo",
-//[SYS_sigalarm]  "sigalarm",
-//[SYS_sigreturn] "sigreturn",
+[SYS_sigalarm]  "sigalarm",
+[SYS_sigreturn] "sigreturn",
 //[SYS_symlink]   "symlink",
 //[SYS_mmap]      "mmap",
 //[SYS_munmap]    "munmap",
@@ -205,8 +205,8 @@ uint syscall_arg_counts[] = {
 [SYS_close]     1,
 [SYS_trace]     1,
 [SYS_sysinfo]   0,
-//[SYS_sigalarm]  0,
-//[SYS_sigreturn] 0,
+[SYS_sigalarm]  2,
+[SYS_sigreturn] 0,
 //[SYS_symlink]   0,
 //[SYS_mmap]      0,
 //[SYS_munmap]    0,
@@ -231,7 +231,7 @@ syscall(void)
                             && syscall_arg_counts[num]) {
       printf("%d: syscall %s (", p->pid, syscall_names[num]);
 
-      // print arguments
+      // print arguments (there are only 5 registers for syscalls)
       if(argc > 0) printf("%d", a0);
       if(argc > 1) printf(", %d", p->trapframe->a1);
       if(argc > 2) printf(", %d", p->trapframe->a2);

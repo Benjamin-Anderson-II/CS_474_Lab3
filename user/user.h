@@ -34,6 +34,10 @@ int pgaccess(void *base, int len, void *mask);
 // usyscall region
 int ugetpid(void);
 
+// Lab 3: Traps
+int sigalarm(int ticks, void (*handler)());
+int sigreturn(void);
+
 // Lab 6: Net
 int connect(uint32, uint16, uint16);
 

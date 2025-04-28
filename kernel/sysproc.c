@@ -98,6 +98,7 @@ sys_uptime(void)
   return xticks;
 }
 
+// Set the Tracing Mask
 uint64
 sys_trace(void)
 {
@@ -108,6 +109,7 @@ sys_trace(void)
   return trace(n);
 }
 
+// return a struct sysinfo
 uint64
 sys_sysinfo(void)
 {
@@ -118,6 +120,7 @@ sys_sysinfo(void)
   return sysinfo(p);
 }
 
+// 
 uint64
 sys_pgaccess(void)
 {
@@ -128,5 +131,32 @@ sys_pgaccess(void)
   if(argaddr(0, &va) < 0 || argint(1, &n) < 0 || argaddr(2, &buf))
     return -1;
   return pgaccess(va, n, buf);
+}
+
+// adjust the alarm settings for the current process
+uint64
+sys_sigalarm(void)
+{
+  int n;
+  uint64 fun;
+
+  if(argint(0, &n) < 0 || argaddr(1, &fun) < 0)
+    return -1;
+
+  return sigalarm(n, fun);
+}
+
+// Return from the signal/alarm
+// and restore the previous state of the process
+uint64
+sys_sigreturn(void)
+{
+  struct proc *p = myproc();
+  if(p->a_state == RINGING) {
+    *(p->trapframe) = *(p->a_frame);
+    // Alarms are deactivated by calling sigalarm(0,0).
+    //  This resets the alarm to it's "default"
+    p->a_state = ACTIVE;
+  }
   return 0;
 }

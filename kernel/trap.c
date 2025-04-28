@@ -76,9 +76,12 @@ usertrap(void)
   if(p->killed)
     exit(-1);
 
+  // Test for alarms first, then...
   // give up the CPU if this is a timer interrupt.
-  if(which_dev == 2)
+  if(which_dev == 2){
+    alarmhandler(p);
     yield();
+  }
 
   usertrapret();
 }

@@ -110,6 +110,8 @@ int             trace(int);
 int             sysinfo(uint64);
 uint64          numproc(void);
 int             pgaccess(uint64, int, uint64);
+int             sigalarm(int, uint64);
+void            alarmhandler(struct proc *);
 
 // swtch.S
 void            swtch(struct context*, struct context*);

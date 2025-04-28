@@ -120,6 +120,10 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->a_int = 0;
+  p->a_handler = 0;
+  p->a_ticks = 0;
+  p->a_state = INACTIVE;
 
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){
@@ -134,6 +138,14 @@ found:
     release(&p->lock);
     return 0;
   }
+
+  // Allocate an alarm page.
+  if((p->a_frame = (struct trapframe *)kalloc()) == 0) {
+    freeproc(p);
+    release(&p->lock);
+    return 0;
+  }
+
 
   // An empty user page table.
   p->pagetable = proc_pagetable(p);
@@ -164,6 +176,9 @@ freeproc(struct proc *p)
   if(p->vsyscall)
     kfree((void *)p->vsyscall);
   p->vsyscall = 0;
+  if(p->a_frame)
+    kfree((void *)p->a_frame);
+  p->a_frame = 0;
   if(p->pagetable)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
@@ -767,3 +782,43 @@ pgaccess(uint64 start_va, int npages, uint64 bitmask)
 
   return 0;
 }
+
+// interval is the number of ticks between alarm calls
+// handler is a pointer to a function with no return or arguments
+int
+sigalarm(int interval, uint64 handler){
+  struct proc *p = myproc();
+
+  // turn off alarms when both interval and handler are 0
+  //  The default "on" state for alarms is SET.
+  p->a_state = (interval || handler) ? ACTIVE : INACTIVE;
+  p->a_int = interval;
+  p->a_handler = handler;
+
+  return 0;
+}
+
+// Handler Function for Alarms
+void
+alarmhandler(struct proc *p)
+{
+  if(p->a_state == INACTIVE)
+    return;
+
+  // return if the threshold hasn't been met
+  p->a_ticks++;
+  if(p->a_ticks < p->a_int || p->a_state == RINGING)
+    return;
+
+  p->a_ticks = 0;
+  p->a_state = RINGING; // prevent re-entrance
+
+  // store the trapframe of the current process
+  // so that we know how to get back after the alarm
+  *(p->a_frame) = *(p->trapframe);
+
+  // call the function by pointing
+  // the program counter at it
+  p->trapframe->epc = p->a_handler;
+}
+
